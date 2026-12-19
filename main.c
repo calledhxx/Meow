@@ -6,9 +6,12 @@ int main(void)
 {
     FILE* fp = fopen("index.mew", "r");
 
-    unsigned int * words = steam_to_words(fp,EOF);
-    if (!words)
+    const word_carrier_t words = steam_to_words(fp,EOF);
+    if (!words.count && message)
         printf("Error: %s\n",message);
+
+    for (int i = 0; i < words.count; i++)
+        printf("%d: %u\n",i,words.words[i]);
 
     fclose(fp);
     return 0;
