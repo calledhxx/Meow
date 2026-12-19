@@ -6,7 +6,7 @@ int main(void)
 {
     FILE* fp = fopen("index.mew", "r");
 
-    const word_carrier_t words = steam_to_words(fp,EOF);
+    const word_carrier_t words = stream_to_words(fp,EOF);
     if (!words.count && message)
         printf("Error: %s\n",message);
 

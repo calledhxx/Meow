@@ -9,6 +9,6 @@ typedef struct word_carrier_s
 } word_carrier_t;
 
 
-word_carrier_t steam_to_words (FILE*,int);
+word_carrier_t stream_to_words (FILE*,int);
 
 #endif
