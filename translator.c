@@ -46,6 +46,11 @@ word_carrier_t steam_to_words (
 
                     ++result.count;
                     result.words = realloc(result.words,sizeof(word)*result.count);
+                    if (!result.words)
+                    {
+                        message = "Memory allocation error.";
+                        return (word_carrier_t){0};
+                    }
                     result.words[result.count-1] = path;
                 }else if (c != end_flag)
                 {
