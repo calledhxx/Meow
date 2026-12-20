@@ -1,7 +1,11 @@
 #ifndef TRANSLATOR_H
 #define TRANSLATOR_H
 
-typedef unsigned int word;
+typedef struct
+{
+    unsigned int length;
+    unsigned int word;
+} word;
 typedef struct word_carrier_s
 {
     word* words;
