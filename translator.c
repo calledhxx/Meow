@@ -43,7 +43,7 @@ word_carrier_t stream_to_words (
         {
             unsigned int len = 0;
             uint32_t path = 0;
-            bool yowl = 0;
+            unsigned int type = 0;//1:Me[ow]+ 2:Yowl 3:Hiss
 
             if (c == 'M')
             {
@@ -97,43 +97,107 @@ word_carrier_t stream_to_words (
                         return (word_carrier_t){0};
                     }
 
+                    type = 1;
                     goto ED;
                 }else if (c != end_flag)
                 {
                     free(result.words);
-                    sprintf(message,"Unexpected character. Should be e.\nL%uC%u",line,column-1);
+                    sprintf(message,"Unexpected character.\nL%uC%u",line,column-1);
 
                     return (word_carrier_t){0};
                 }
             }else if (c != end_flag)
             {
-                const char yowl_keyword[] = {'Y','o','w','l'};
-                for (unsigned int i = 0;i < sizeof(yowl_keyword)/sizeof(char);i++)
+                if (c == 'Y')
                 {
-                    column++;
-                    if (c == yowl_keyword[i])
-                        {if (sizeof(yowl_keyword)/sizeof(char) - 1 != i) c = fgetc(fp);}
-                    else
+                    const char owl_keyword[] = {'o','w','l',3};
+                    for (unsigned int i = 0;i < sizeof(owl_keyword)/sizeof(char);i++)
                     {
-                        column-=i+1;
-                        goto ER;
+                        c = fgetc(fp);
+                        column++;
+
+                        if (owl_keyword[i] == 3)
+                        {
+                            if (c == '\n')
+                            {
+                                line++;
+                                column = 0;
+                            }
+
+                            if (c == '#')
+                                commenting = 1;
+
+                            if (
+                                c!='\n' &&
+                                c != ' ' &&
+                                c != '\t' &&
+                                c != ';' &&
+                                c != '#' &&
+                                c != end_flag)
+                            {
+                                column-=i+1;
+                                goto ER;
+                            }
+                        }else if (c != owl_keyword[i])
+                        {
+                            column-=i+1;
+                            goto ER;
+                        }
                     }
+
+                    type = 2;
+                }else if (c == 'H')
+                {
+                    const char iss_keyword[] = {'i','s','s',3};
+                    for (unsigned int i = 0;i < sizeof(iss_keyword)/sizeof(char);i++)
+                    {
+                        c = fgetc(fp);
+                        column++;
+
+                        if (iss_keyword[i] == 3)
+                        {
+                            if (c == '\n')
+                            {
+                                line++;
+                                column = 0;
+                            }
+
+                            if (c == '#')
+                                commenting = 1;
+
+                            if (
+                                c!='\n' &&
+                                c != ' ' &&
+                                c != '\t' &&
+                                c != ';' &&
+                                c != '#' &&
+                                c != end_flag)
+                            {
+                                column-=i+1;
+                                goto ER;
+                            }
+                        }else if (c != iss_keyword[i])
+                        {
+                            column-=i+1;
+                            goto ER;
+                        }
+                    }
+
+                    type = 3;
                 }
-
-
-                yowl = 1;
                 goto ED;
+
 
                 ER:
                 free(result.words);
-                sprintf(message,"Unexpected character. Should be M.\nL%uC%u",line,column);
+                sprintf(message,"Unexpected character.\nL%uC%u",line,column);
 
                 return (word_carrier_t){0};
             }
 
             ED:
 
-            if (len || yowl)
+            if (len || type)
             {
                 if (result.count >= SIZE_MAX/sizeof(word))
                 {
@@ -148,14 +212,15 @@ word_carrier_t stream_to_words (
                 if (!temp)
                 {
                     free(result.words);
-                    message = "Memory allocation error.";
+                    sprintf(message,"Memory allocation error.");
+
 
                     return (word_carrier_t){0};
                 }
                 result.words = temp;
                 result.words[result.count-1].length = len;
                 result.words[result.count-1].word = path;
-                result.words[result.count-1].yowl = yowl;
+                result.words[result.count-1].type = type;
             }else
             {
                 free(result.words);
@@ -171,7 +236,7 @@ word_carrier_t stream_to_words (
     if (ferror(fp))
     {
         free(result.words);
-        message = "Stream read error.";
+        sprintf(message,"Stream read error.");
         return (word_carrier_t){0};
     }
 

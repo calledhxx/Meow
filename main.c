@@ -17,7 +17,7 @@ int main(void)
 
     for (int i = 0; i < words.count; i++)
     {
-        printf("%d %d: %u:\n   ",i,words.words[i].yowl,words.words[i].length);
+        printf("%d %d: %u:\n   ",i,words.words[i].type,words.words[i].length);
         for (int j = 0; j < words.words[i].length; j++)
             printf("%d ",words.words[i].word & 1<<j ? 1 : 0);
         printf("\n");

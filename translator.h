@@ -6,7 +6,7 @@ typedef struct
 {
     unsigned int length;
     unsigned int word;
-    bool yowl;
+    unsigned int type;//1:Me[ow]+ 2:Yowl 3:Hiss
 } word;
 typedef struct word_carrier_s
 {
