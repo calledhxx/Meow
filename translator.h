@@ -1,10 +1,12 @@
 #ifndef TRANSLATOR_H
 #define TRANSLATOR_H
+#include <stdbool.h>
 
 typedef struct
 {
     unsigned int length;
     unsigned int word;
+    bool yowl;
 } word;
 typedef struct word_carrier_s
 {
