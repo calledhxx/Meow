@@ -6,5 +6,5 @@ set(CMAKE_C_STANDARD 11)
 add_executable(Meow
         main.c main.h
         translator.c translator.h
-        error.c error.h
+        cat.c cat.h
 )

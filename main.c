@@ -9,18 +9,56 @@ int main(void)
 {
     FILE* fp = fopen("index.mew", "r");
 
-    message = calloc(64,sizeof(char));
+    char message[128] = {0};
 
-    const word_carrier_t words = stream_to_words(fp,EOF);
-    if (!words.count && strlen(message))
-        printf("Error: %s\n",message);
+    const word_carrier_t words = stream_to_words(fp,EOF,message);
+    if (!words.word_count && strlen(message))
+        printf("Syntax Error: %s\n",message);
 
-    for (int i = 0; i < words.count; i++)
+    unsigned int callback_index = 0;
+    const int respond = cat(words,&callback_index);
+
+    for (unsigned int i = 0; i < words.word_count; i++)
     {
-        printf("%d %d: %u:\n   ",i,words.words[i].type,words.words[i].length);
-        for (int j = 0; j < words.words[i].length; j++)
-            printf("%d ",words.words[i].word & 1<<j ? 1 : 0);
+        printf("%d %d ",words.words[i].line,words.words[i].colum);
+
+        switch (words.words[i].type)
+        {
+        case WORD_TYPE_MEOW:
+            {
+                printf("MEOW: ");
+
+                for (int j = 0; j < words.words[i].length; j++)
+                    printf("%d ",words.words[i].word & 1<<j ? 1 : 0);
+                break;
+            }
+        break;
+        case WORD_TYPE_YOWL:
+            {
+                printf("YOWL!");
+
+                break;
+            }
+        break;
+        case WORD_TYPE_HISS:
+            {
+                printf("HISS->");
+
+                break;
+            }
+        default: break;
+        }
         printf("\n");
+    }
+
+    if (respond)
+    {
+        printf("Runtime Error: %d\n",respond);
+        printf("Callback Item: <%d> on L%uC%u\n",
+            words.words[callback_index].type,
+            words.words[callback_index].line,
+            words.words[callback_index].colum
+            );
     }
 
     fclose(fp);
