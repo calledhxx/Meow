@@ -29,14 +29,12 @@ int main(void)
                     printf("%d ",words.words[i].word & 1<<j ? 1 : 0);
                 break;
             }
-        break;
         case WORD_TYPE_YOWL:
             {
                 printf("YOWL!");
 
                 break;
             }
-        break;
         case WORD_TYPE_HISS:
             {
                 printf("HISS->");

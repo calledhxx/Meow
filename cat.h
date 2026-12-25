@@ -4,7 +4,8 @@
 enum
 {
     Meow_PRINT,
-    Meow_REVERSE_SCAN
+    Meow_REVERSE_SCAN,
+    Meow_EXECUTE,
 };
 
 enum
