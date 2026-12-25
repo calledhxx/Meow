@@ -75,10 +75,7 @@ int cat(
 
 
                             if (c == '\n' || c == '\0')
-                            {
                                 break;
-                            }
-
 
                             if (fputc(c,stdout) == EOF)
                             {
