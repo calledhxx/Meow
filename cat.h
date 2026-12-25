@@ -3,6 +3,12 @@
 
 enum
 {
+    Meow_PRINT,
+
+};
+
+enum
+{
     RtErr_SUCCESS,
     RtErr_HISS_PREFIX_CONFLICT,
     RtErr_STACK_OVERFLOW,

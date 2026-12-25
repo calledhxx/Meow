@@ -15,9 +15,6 @@ int main(void)
     if (!words.word_count && strlen(message))
         printf("Syntax Error: %s\n",message);
 
-    unsigned int callback_index = 0;
-    const int respond = cat(words,&callback_index);
-
     for (unsigned int i = 0; i < words.word_count; i++)
     {
         printf("%d %d ",words.words[i].line,words.words[i].colum);
@@ -50,6 +47,9 @@ int main(void)
         }
         printf("\n");
     }
+
+    unsigned int callback_index = 0;
+    const int respond = cat(words,&callback_index);
 
     if (respond)
     {

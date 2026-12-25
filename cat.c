@@ -59,9 +59,22 @@ int cat(
 
                 switch (*++stack.esp) //todo
                 {
-                    case 0:
+                    case Meow_PRINT:
                         {
-                            printf("Hello?\n");
+                            while (1)
+                            {
+                                if (stack.esp >= stack.stack + 1048576 - 1)
+                                {
+                                    *callback_index = i;
+                                    return RtErr_STACK_UNDERFLOW;
+                                }
+
+                                char const c = (char)*++stack.esp;
+
+                                if (c == '\n' || c == '\0')
+                                    break;
+                                printf("%c",c);
+                            };
                             break;
                         }
                 }
