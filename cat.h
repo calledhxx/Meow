@@ -4,7 +4,7 @@
 enum
 {
     Meow_PRINT,
-
+    Meow_REVERSE_SCAN
 };
 
 enum
@@ -12,7 +12,9 @@ enum
     RtErr_SUCCESS,
     RtErr_HISS_PREFIX_CONFLICT,
     RtErr_STACK_OVERFLOW,
-    RtErr_STACK_UNDERFLOW
+    RtErr_STACK_UNDERFLOW,
+    RtErr_FILESTREAM_ERROR,
+    RtErr_UNDEFINED_MEOW
 };
 
 typedef struct stack_s
