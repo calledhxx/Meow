@@ -6,6 +6,8 @@ enum
     Meow_PRINT,
     Meow_REVERSE_SCAN,
     Meow_EXECUTE,
+    Meow_WRITE, //寫入寄存器。 arg1: 寄存氣代號 arg2: 值
+    Meow_CALCULATE, //計算。 arg1: + - * / > < >= <= ==代號 arg2: 第一操作數 arg3: 第二操作數
 };
 
 enum
@@ -15,7 +17,9 @@ enum
     RtErr_STACK_OVERFLOW,
     RtErr_STACK_UNDERFLOW,
     RtErr_FILESTREAM_ERROR,
-    RtErr_UNDEFINED_MEOW
+    RtErr_UNDEFINED_MEOW,
+    RtErr_UNDEFINED_REGISTER,
+    RtErr_UNDEFINED_CALCULATE,
 };
 
 typedef struct stack_s

@@ -23,7 +23,7 @@ int main(void)
         {
         case WORD_TYPE_MEOW:
             {
-                printf("MEOW: ");
+                printf("MEOW %u: ",words.words[i].word);
 
                 for (int j = 0; j < words.words[i].length; j++)
                     printf("%d ",words.words[i].word & 1<<j ? 1 : 0);

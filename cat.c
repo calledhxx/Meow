@@ -86,6 +86,106 @@ static int execute(
 
             break;
         }
+    case Meow_WRITE:
+        {
+            if (stack.esp + 1 >= stack.stack + 1048576 - 1)
+            {
+                *callback_index = i;
+                return RtErr_STACK_UNDERFLOW;
+            }
+
+            unsigned int const reg = *++stack.esp;
+            unsigned int const value = *++stack.esp;
+
+            if (1>reg || reg>4)
+            {
+                *callback_index = i;
+                return RtErr_UNDEFINED_REGISTER;
+            }
+
+            registers[reg-1] = value;
+
+            break;
+        }
+    case Meow_CALCULATE:
+        {
+            if (stack.esp + 2 >= stack.stack + 1048576 - 1)
+            {
+                *callback_index = i;
+                return RtErr_STACK_UNDERFLOW;
+            }
+
+            unsigned int const cal = *++stack.esp;
+            int const value1 = (int)*++stack.esp;
+            int const value2 = (int)*++stack.esp;
+
+            int r;
+
+            if (stack.esp <= stack.stack)
+            {
+                *callback_index = i;
+                return RtErr_STACK_OVERFLOW;
+            }
+
+            switch (cal)
+            {
+            case 1:
+                {
+                    r = value1 + value2;
+                    break;
+                }
+            case 2:
+                {
+                    r = value1 - value2;
+                    break;
+                }
+            case 3:
+                {
+                    r = value1 * value2;
+                    break;
+                }
+            case 4:
+                {
+                    r = value1 / value2;
+                    break;
+                }
+            case 5:
+                {
+                    r = value1 > value2;
+                    break;
+                }
+            case 6:
+                {
+                    r = value1 < value2;
+                    break;
+                }
+            case 7:
+                {
+                    r = value1 >= value2;
+                    break;
+                }
+            case 8:
+                {
+                    r = value1 <= value2;
+                    break;
+                }
+            case 9:
+                {
+                    r = value1 == value2;
+                    break;
+                }
+            default:
+                {
+                    *callback_index = i;
+                    return RtErr_UNDEFINED_CALCULATE;
+                }
+            }
+
+            printf("result: %d\n",r);
+
+            *stack.esp--= r;
+            break;
+        }
     default:
         {
             *callback_index = i;
