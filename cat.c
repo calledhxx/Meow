@@ -4,33 +4,40 @@
 
 #include "main.h"
 
+#define AX registers[0]
+#define BX registers[1]
+#define CX registers[2]
+#define DX registers[3]
+
+static stack_t stack = {0};
+static unsigned int registers[4] = {0};
+
 static int execute(
-    stack_t * const stack_ptr,
     unsigned int * const callback_index,
     const unsigned int i
     )
 {
-    if (stack_ptr->esp >= stack_ptr->stack + 1048576 - 1)
+    if (stack.esp >= stack.stack + 1048576 - 1)
     {
         *callback_index = i;
         return RtErr_STACK_UNDERFLOW;
     }
 
-    switch (*++stack_ptr->esp) //todo
+    switch (*++stack.esp) //todo
     {
     case Meow_PRINT:
         {
             while (1)
             {
-                if (stack_ptr->esp >= stack_ptr->stack + 1048576 - 1)
+                if (stack.esp >= stack.stack + 1048576 - 1)
                 {
                     *callback_index = i;
                     return RtErr_STACK_UNDERFLOW;
                 }
 
-                // printf("POP %u: OUT.\n", *(stack_ptr->esp+1));
+                // printf("POP %u: OUT.\n", *(stack.esp+1));
 
-                char const c = (char)*++stack_ptr->esp;
+                char const c = (char)*++stack.esp;
 
 
                 if (c == '\n' || c == '\0')
@@ -59,20 +66,20 @@ static int execute(
 
             for (int x = (int)line_len; x >= 0; x--)
             {
-                if (stack_ptr->esp <= stack_ptr->stack)
+                if (stack.esp <= stack.stack)
                 {
                     *callback_index = i;
                     return RtErr_STACK_OVERFLOW;
                 }
 
-                *stack_ptr->esp--= (unsigned)line[x];
-                // printf("PUSHED %u\n", *(stack_ptr->esp+1));
+                *stack.esp--= (unsigned)line[x];
+                // printf("PUSHED %u\n", *(stack.esp+1));
             };
             break;
         }
     case Meow_EXECUTE:
         {
-            const int r = execute(stack_ptr,callback_index,i);
+            const int r = execute(callback_index,i);
 
             if (r)
                 return r;
@@ -91,10 +98,9 @@ static int execute(
 
 int cat(
     const word_carrier_t words,
-    unsigned int *callback_index
+    unsigned int * callback_index
     )
 {
-    stack_t stack = {0};
     stack.stack = calloc(1048576, sizeof(unsigned int));
     stack.esp = stack.stack + 1048576 - 1;
     stack.ebp = stack.stack;
@@ -131,7 +137,7 @@ int cat(
                     return RtErr_HISS_PREFIX_CONFLICT;
                 }
 
-                const int r = execute(&stack,callback_index,i);
+                const int r = execute(callback_index,i);
 
                 if (r)
                     return r;
@@ -154,7 +160,9 @@ int cat(
         }
     }
 
-    printf("\n\nSTACK LEFT: %lld",stack.stack + 1048576 - 1 - stack.esp);
+    printf("\n\nSTACK LEFT: %lld",(long long)(stack.stack + 1048576 - 1 - stack.esp));
+
+    free(stack.stack);
 
     return RtErr_SUCCESS;
 }

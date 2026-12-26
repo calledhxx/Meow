@@ -49,6 +49,8 @@ int main(void)
     unsigned int callback_index = 0;
     const int respond = cat(words,&callback_index);
 
+    free(words.words);
+
     if (respond)
     {
         printf("Runtime Error: %d\n",respond);
