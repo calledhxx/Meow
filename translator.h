@@ -40,6 +40,6 @@ typedef struct section_carrier_s
     unsigned int section_count;
 } section_carrier_t;
 
-section_carrier_t stream_to_words (FILE*,int,char*);
+section_carrier_t kitty (FILE*,int,char*);
 
 #endif

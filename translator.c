@@ -12,7 +12,7 @@ int bit(const int c)
     return -1;
 }
 
-section_carrier_t stream_to_words (
+section_carrier_t kitty (
     FILE* fp,
     const int end_flag,
     char* message

@@ -11,7 +11,7 @@ int main(void)
 
     char message[128] = {0};
 
-    const section_carrier_t section_carrier = stream_to_words(fp,EOF,message);
+    const section_carrier_t section_carrier = kitty(fp,EOF,message);
     if (!section_carrier.section_count && strlen(message))
         printf("Syntax Error: %s\n",message);
 
@@ -19,20 +19,20 @@ int main(void)
     {
         printf("section %u: \n",section_carrier.sections[i].section_id);
 
-        word_carrier_t words = section_carrier.sections[i].word_carrier;
+        const word_carrier_t words = section_carrier.sections[i].word_carrier;
 
-        for (unsigned int i = 0; i < words.word_count; i++)
+        for (unsigned int x = 0; x < words.word_count; x++)
         {
-            printf("%d %d ",words.words[i].line,words.words[i].colum);
+            printf("%d %d ",words.words[x].line,words.words[x].colum);
 
-            switch (words.words[i].type)
+            switch (words.words[x].type)
             {
             case WORD_TYPE_MEOW:
                 {
-                    printf("MEOW %u: ",words.words[i].word);
+                    printf("MEOW %u: ",words.words[x].word);
 
-                    for (int j = 0; j < words.words[i].length; j++)
-                        printf("%d ",words.words[i].word & 1<<j ? 1 : 0);
+                    for (int j = 0; j < words.words[x].length; j++)
+                        printf("%d ",words.words[x].word & 1<<j ? 1 : 0);
                     break;
                 }
             case WORD_TYPE_YOWL:
@@ -49,7 +49,7 @@ int main(void)
                 }
             case WORD_TYPE_PURR:
                 {
-                    printf("PURR? %u",words.words[i].word);
+                    printf("PURR? %u",words.words[x].word);
                 }
             default: break;
             }
