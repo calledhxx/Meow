@@ -5,7 +5,7 @@
 
 #include "main.h"
 
-int bit(const int c)
+static int bit(const int c)
 {
     if (c == 'w') return 0;
     if (c == 'o') return 1;
