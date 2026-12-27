@@ -115,11 +115,6 @@ section_carrier_t kitty (
                 {
                     for (;;len++)
                     {
-                        if (len>1024)
-                        {
-                            sprintf(message,"Take a breath please.\nL%uC%u",line,column);
-                            goto ERROR;
-                        }
                         c = fgetc (fp);
                         column++;
                         if (
@@ -142,6 +137,11 @@ section_carrier_t kitty (
                         if (c != 'r')
                         {
                             sprintf(message,"Unexpected character.\nL%uC%u",line,column);
+                            goto ERROR;
+                        }
+                        if (len>=1024)
+                        {
+                            sprintf(message,"Take a breath please.\nL%uC%u",line,column);
                             goto ERROR;
                         }
                         path += 1;
