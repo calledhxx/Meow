@@ -7,7 +7,7 @@ enum
     WORD_TYPE_MEOW,
     WORD_TYPE_YOWL,
     WORD_TYPE_HISS,
-    WORD_TYPE_PURR
+    WORD_TYPE_PURR,
 };
 
 typedef struct
@@ -38,6 +38,7 @@ typedef struct section_carrier_s
 {
     section_t* sections;
     unsigned int section_count;
+    unsigned int section_size;
 } section_carrier_t;
 
 section_carrier_t kitty (FILE*,int,char*);

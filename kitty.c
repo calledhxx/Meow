@@ -24,9 +24,6 @@ section_carrier_t kitty (
 
     int commenting = 0;
 
-    int purr = 0;
-    int purring = 0;
-
     unsigned int column = 0,line = 1,column_start = 0,line_start = 0;
 
     while ((c = fgetc (fp))!=EOF)
@@ -95,21 +92,79 @@ section_carrier_t kitty (
 
                     if (!len)
                     {
-                        sprintf(message,"Me...?\nL%uC%u",line,column);
+                        sprintf(message,"Pu...?\nL%uC%u",line,column);
                         goto ERROR;
                     }
 
                     type = WORD_TYPE_MEOW;
                     goto ED;
-                }else if (c != end_flag)
+                }
+
+                if (c != end_flag)
                 {
                     sprintf(message,"Unexpected character.\nL%uC%u",line,column-1);
                     goto ERROR;
+                }
+            }else if (c == 'P')
+            {
+                column_start = column;
+                line_start = line;
 
+                column++;
+                if ((c = fgetc (fp)) == 'u')
+                {
+                    for (;;len++)
+                    {
+                        if (len>32)
+                        {
+                            sprintf(message,"Take a breath please.\nL%uC%u",line,column);
+                            goto ERROR;
+                        }
+                        c = fgetc (fp);
+                        column++;
+                        if (
+                            c == end_flag ||
+                            c == ' ' ||
+                            c == '\n' ||
+                            c == '\t' ||
+                            c == ';' ||
+                            c == '#'
+                            )
+                        {
+                            if (c == '\n')
+                            {
+                                line++;
+                                column = 0;
+                            }else if (c == '#')
+                                commenting = 1;
+                            break;
+                        };
+                        if (c != 'r')
+                        {
+                            sprintf(message,"Unexpected character.\nL%uC%u",line,column);
+                            goto ERROR;
+                        }
+                        path += 1;
+                    }
+
+                    if (!len)
+                    {
+                        sprintf(message,"Me...?\nL%uC%u",line,column);
+                        goto ERROR;
+                    }
+
+                    type = WORD_TYPE_PURR;
+                    goto ED;
+                }
+
+                if (c != end_flag)
+                {
+                    sprintf(message,"Unexpected character.\nL%uC%u",line,column-1);
+                    goto ERROR;
                 }
             }else if (c != end_flag)
             {
-                if (c == 'Y' || c == 'H' || c == 'P')
+                if (c == 'Y' || c == 'H')
                 {
                     column_start = column;
                     line_start = line;
@@ -128,14 +183,6 @@ section_carrier_t kitty (
                         {
                             memcpy(keyword,(char[4]){'i','s','s',3},4);
                             type = WORD_TYPE_HISS;
-
-                            break;
-                        }
-                    case 'P':
-                        {
-                            memcpy(keyword,(char[4]){'u','r','r',3},4);
-                            purr = 1;
-                            purring = 0;
 
                             break;
                         }
@@ -190,76 +237,65 @@ section_carrier_t kitty (
 
             ED:
 
-            if (purr && type == WORD_TYPE_NULL)
-                continue;
-
             if (len || type)
             {
-                if (purr)
+                if (type == WORD_TYPE_PURR)
                 {
-                    if (type == WORD_TYPE_MEOW)
-                    {
-                        purr = 0;
-                        purring = 1;
-                        type = WORD_TYPE_PURR;
+                    ++result.section_count;
 
-                        ++result.section_count;
-                        section_t * temp = (section_t*)realloc(result.sections,sizeof(section_t) * result.section_count);
+                    if (result.section_count >= result.section_size)
+                    {
+                        if ((size_t )result.section_size >= SIZE_MAX/sizeof(word_t))
+                        {
+                            sprintf(message,"Too many words.\nL%uC%u",line,column);
+                            goto ERROR;
+                        }
+
+                        result.section_size = result.section_size ? result.section_size<<1 : 1;
+                        section_t* temp = realloc(result.sections,sizeof(section_t)*result.section_size);
                         if (!temp)
                         {
                             sprintf(message,"Memory allocation error.");
                             goto ERROR;
-
                         }
                         result.sections = temp;
-
-                        printf("new\n");
-
-                        result.sections[result.section_count - 1].section_id = path;
-                        result.sections[result.section_count - 1].word_carrier = (word_carrier_t){0};
-
-                    }else
-                    {
-                        sprintf(message,"Unexpected.\nL%uC%u",line,column);
-                        goto ERROR;
-                    }
-                }
-
-                if (!purring)
-                {
-                    sprintf(message,"Why no section.\nL%uC%u",line,column);
-                    goto ERROR;
-                }
-
-                ++result.sections[result.section_count - 1].word_carrier.word_count;
-
-                if (result.sections[result.section_count - 1].word_carrier.word_count >= result.sections[result.section_count - 1].word_carrier.word_size)
-                {
-                    if ((size_t )result.sections[result.section_count - 1].word_carrier.word_size >= SIZE_MAX/sizeof(word_t))
-                    {
-                        sprintf(message,"Too many words.\nL%uC%u",line,column);
-                        goto ERROR;
                     }
 
-                    result.sections[result.section_count - 1].word_carrier.word_size = result.sections[result.section_count - 1].word_carrier.word_size ? result.sections[result.section_count - 1].word_carrier.word_size<<1 : 1;
-                    word_t* temp = realloc(result.sections[result.section_count - 1].word_carrier.words,sizeof(word_t)*result.sections[result.section_count - 1].word_carrier.word_size);
-                    if (!temp)
-                    {
-                        sprintf(message,"Memory allocation error.");
-                        goto ERROR;
-                    }
-                    result.sections[result.section_count - 1].word_carrier.words = temp;
-                }
-
-                result.sections[result.section_count - 1].word_carrier.words[result.sections[result.section_count - 1].word_carrier.word_count-1] =
-                    (word_t){
-                        .length = len,
-                        .word = path,
-                        .type = type,
-                        .colum = column_start,
-                        .line = line_start
+                    result.sections[result.section_count-1] = (section_t){
+                        .word_carrier = (word_carrier_t){0},
+                        .section_id = path
                     };
+                }else
+                {
+                    ++result.sections[result.section_count - 1].word_carrier.word_count;
 
+                    if (result.sections[result.section_count - 1].word_carrier.word_count >= result.sections[result.section_count - 1].word_carrier.word_size)
+                    {
+                        if ((size_t )result.sections[result.section_count - 1].word_carrier.word_size >= SIZE_MAX/sizeof(word_t))
+                        {
+                            sprintf(message,"Too many words.\nL%uC%u",line,column);
+                            goto ERROR;
+                        }
+
+                        result.sections[result.section_count - 1].word_carrier.word_size = result.sections[result.section_count - 1].word_carrier.word_size ? result.sections[result.section_count - 1].word_carrier.word_size<<1 : 1;
+                        word_t* temp = realloc(result.sections[result.section_count - 1].word_carrier.words,sizeof(word_t)*result.sections[result.section_count - 1].word_carrier.word_size);
+                        if (!temp)
+                        {
+                            sprintf(message,"Memory allocation error.");
+                            goto ERROR;
+                        }
+                        result.sections[result.section_count - 1].word_carrier.words = temp;
+                    }
+
+                    result.sections[result.section_count - 1].word_carrier.words[result.sections[result.section_count - 1].word_carrier.word_count-1] =
+                        (word_t){
+                            .length = len,
+                            .word = path,
+                            .type = type,
+                            .colum = column_start,
+                            .line = line_start
+                        };
+                }
             }else
             {
                 sprintf(message,"What did you said?\nL%uC%u",line,column);
@@ -268,13 +304,6 @@ section_carrier_t kitty (
 
 
         }
-    }
-
-    if (purr)
-    {
-        sprintf(message,"It's uncomfortable.\nL%uC%u",line,column);
-        goto ERROR;
-
     }
 
     if (ferror(fp))

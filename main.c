@@ -47,10 +47,6 @@ int main(void)
 
                     break;
                 }
-            case WORD_TYPE_PURR:
-                {
-                    printf("PURR? %u",words.words[x].word);
-                }
             default: break;
             }
             printf("\n");
