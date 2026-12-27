@@ -87,7 +87,10 @@ section_carrier_t kitty (
                             sprintf(message,"Unexpected character.\nL%uC%u",line,column);
                             goto ERROR;
                         }
-                        path |= (uint32_t)b << len;
+                        printf("%d\n",len);
+
+                        if (len>=32)
+                            path |= (uint32_t)b << len;
                     }
 
                     if (!len)
@@ -267,6 +270,12 @@ section_carrier_t kitty (
                     };
                 }else
                 {
+                    if (!result.section_count)
+                    {
+                        sprintf(message,"No pu... defined.\nL%uC%u",line,column);
+                        goto ERROR;
+                    }
+
                     ++result.sections[result.section_count - 1].word_carrier.word_count;
 
                     if (result.sections[result.section_count - 1].word_carrier.word_count >= result.sections[result.section_count - 1].word_carrier.word_size)

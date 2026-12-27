@@ -78,15 +78,6 @@ static int execute(
             };
             break;
         }
-    case Meow_EXECUTE:
-        {
-            const int r = execute(callback_section_index,callback_word_index,i);
-
-            if (r)
-                return r;
-
-            break;
-        }
     case Meow_WRITE:
         {
             if (stack.esp + 1 >= stack.stack + 1048576 - 1)
@@ -147,6 +138,11 @@ static int execute(
                 }
             case 4:
                 {
+                    if (value2 == 0)
+                    {
+                        *callback_word_index = i;
+                        return RtErr_CALCULATE_ERROR;
+                    }
                     r = value1 / value2;
                     break;
                 }
@@ -213,9 +209,11 @@ int cat(
     
     for (int index = 0; index < section_carrier.section_count; index++)
         if (section_carrier.sections[index].section_id == 1)
+        {
+            *callback_section_index = index;
             main_section = section_carrier.sections[index];
+        }
 
-    *callback_word_index = 0;
     
     for (unsigned int i = 0; i < main_section.word_carrier.word_count; i++)
     {

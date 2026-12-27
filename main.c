@@ -13,7 +13,10 @@ int main(void)
 
     const section_carrier_t section_carrier = kitty(fp,EOF,message);
     if (!section_carrier.section_count && strlen(message))
+    {
         printf("Syntax Error: %s\n",message);
+        return 1;
+    }
 
     for (int i = 0; i < section_carrier.section_count; i++)
     {
@@ -66,6 +69,7 @@ int main(void)
             word.line,
             word.colum
             );
+        return 1;
     }
 
     for (int i = 0; i < section_carrier.section_count; i++)
