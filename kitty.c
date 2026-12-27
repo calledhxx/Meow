@@ -57,11 +57,6 @@ section_carrier_t kitty (
                 {
                     for (;;len++)
                     {
-                        if (len>32)
-                        {
-                            sprintf(message,"Take a breath please.\nL%uC%u",line,column);
-                            goto ERROR;
-                        }
                         c = fgetc (fp);
                         column++;
                         const int b = bit(c);
@@ -87,10 +82,12 @@ section_carrier_t kitty (
                             sprintf(message,"Unexpected character.\nL%uC%u",line,column);
                             goto ERROR;
                         }
-                        printf("%d\n",len);
-
-                        if (len>=32)
-                            path |= (uint32_t)b << len;
+                        if (len >= 32)
+                        {
+                            sprintf(message,"Take a breath please.\nL%uC%u",line,column);
+                            goto ERROR;
+                        }
+                        path |= (uint32_t)b << len;
                     }
 
                     if (!len)
