@@ -235,7 +235,7 @@ section_carrier_t kitty (
 
                 if (result.sections[result.section_count - 1].word_carrier.word_count >= result.sections[result.section_count - 1].word_carrier.word_size)
                 {
-                    if (result.sections[result.section_count - 1].word_carrier.word_size >= SIZE_MAX/sizeof(word_t))
+                    if ((size_t )result.sections[result.section_count - 1].word_carrier.word_size >= SIZE_MAX/sizeof(word_t))
                     {
                         sprintf(message,"Too many words.\nL%uC%u",line,column);
                         goto ERROR;
