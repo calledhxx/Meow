@@ -251,11 +251,15 @@ section_carrier_t stream_to_words (
                     result.sections[result.section_count - 1].word_carrier.words = temp;
                 }
 
-                result.sections[result.section_count - 1].word_carrier.words[result.sections[result.section_count - 1].word_carrier.word_count-1].length = len;
-                result.sections[result.section_count - 1].word_carrier.words[result.sections[result.section_count - 1].word_carrier.word_count-1].word = path;
-                result.sections[result.section_count - 1].word_carrier.words[result.sections[result.section_count - 1].word_carrier.word_count-1].type = type;
-                result.sections[result.section_count - 1].word_carrier.words[result.sections[result.section_count - 1].word_carrier.word_count-1].colum = column_start;
-                result.sections[result.section_count - 1].word_carrier.words[result.sections[result.section_count - 1].word_carrier.word_count-1].line = line_start;
+                result.sections[result.section_count - 1].word_carrier.words[result.sections[result.section_count - 1].word_carrier.word_count-1] =
+                    (word_t){
+                        .length = len,
+                        .word = path,
+                        .type = type,
+                        .colum = column_start,
+                        .line = line_start
+                    };
+
             }else
             {
                 sprintf(message,"What did you said?\nL%uC%u",line,column);
