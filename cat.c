@@ -13,13 +13,14 @@ static stack_t stack = {0};
 static unsigned int registers[4] = {0};
 
 static int execute(
-    unsigned int * const callback_index,
+    unsigned int * const callback_section_index,
+    unsigned int * const callback_word_index,
     const unsigned int i
     )
 {
     if (stack.esp >= stack.stack + 1048576 - 1)
     {
-        *callback_index = i;
+        *callback_word_index = i;
         return RtErr_STACK_UNDERFLOW;
     }
 
@@ -31,7 +32,7 @@ static int execute(
             {
                 if (stack.esp >= stack.stack + 1048576 - 1)
                 {
-                    *callback_index = i;
+                    *callback_word_index = i;
                     return RtErr_STACK_UNDERFLOW;
                 }
 
@@ -45,7 +46,7 @@ static int execute(
 
                 if (fputc(c,stdout) == EOF)
                 {
-                    *callback_index = i;
+                    *callback_word_index = i;
                     return RtErr_FILESTREAM_ERROR;
                 }
             };
@@ -57,7 +58,7 @@ static int execute(
             if (!fgets(line, sizeof(line), stdin))
                 if (ferror(stdin))
                 {
-                    *callback_index = i;
+                    *callback_word_index = i;
                     return RtErr_FILESTREAM_ERROR;
                 }
             line[strcspn(line, "\n")] = '\0';
@@ -68,7 +69,7 @@ static int execute(
             {
                 if (stack.esp <= stack.stack)
                 {
-                    *callback_index = i;
+                    *callback_word_index = i;
                     return RtErr_STACK_OVERFLOW;
                 }
 
@@ -79,7 +80,7 @@ static int execute(
         }
     case Meow_EXECUTE:
         {
-            const int r = execute(callback_index,i);
+            const int r = execute(callback_section_index,callback_word_index,i);
 
             if (r)
                 return r;
@@ -90,7 +91,7 @@ static int execute(
         {
             if (stack.esp + 1 >= stack.stack + 1048576 - 1)
             {
-                *callback_index = i;
+                *callback_word_index = i;
                 return RtErr_STACK_UNDERFLOW;
             }
 
@@ -99,7 +100,7 @@ static int execute(
 
             if (1>reg || reg>4)
             {
-                *callback_index = i;
+                *callback_word_index = i;
                 return RtErr_UNDEFINED_REGISTER;
             }
 
@@ -111,7 +112,7 @@ static int execute(
         {
             if (stack.esp + 2 >= stack.stack + 1048576 - 1)
             {
-                *callback_index = i;
+                *callback_word_index = i;
                 return RtErr_STACK_UNDERFLOW;
             }
 
@@ -123,7 +124,7 @@ static int execute(
 
             if (stack.esp <= stack.stack)
             {
-                *callback_index = i;
+                *callback_word_index = i;
                 return RtErr_STACK_OVERFLOW;
             }
 
@@ -176,7 +177,7 @@ static int execute(
                 }
             default:
                 {
-                    *callback_index = i;
+                    *callback_word_index = i;
                     return RtErr_UNDEFINED_CALCULATE;
                 }
             }
@@ -188,7 +189,7 @@ static int execute(
         }
     default:
         {
-            *callback_index = i;
+            *callback_word_index = i;
             return RtErr_UNDEFINED_MEOW;
         }
     }
@@ -197,8 +198,9 @@ static int execute(
 }
 
 int cat(
-    const word_carrier_t words,
-    unsigned int * callback_index
+    const section_carrier_t section_carrier,
+    unsigned int * const callback_section_index,
+    unsigned int * const callback_word_index
     )
 {
     stack.stack = calloc(1048576, sizeof(unsigned int));
@@ -206,10 +208,18 @@ int cat(
     stack.ebp = stack.stack;
 
     state_t state = {0};
+    
+    section_t main_section = {0};
+    
+    for (int index = 0; index < section_carrier.section_count; index++)
+        if (section_carrier.sections[index].section_id == 1)
+            main_section = section_carrier.sections[index];
 
-    for (unsigned int i = 0; i < words.word_count; i++)
+    *callback_word_index = 0;
+    
+    for (unsigned int i = 0; i < main_section.word_carrier.word_count; i++)
     {
-        word_t const word = words.words[i];
+        word_t const word = main_section.word_carrier.words[i];
         switch (word.type)
         {
         case WORD_TYPE_MEOW:
@@ -221,7 +231,7 @@ int cat(
                 {
                     if (stack.esp <= stack.stack)
                     {
-                        *callback_index = i;
+                        *callback_word_index = i;
                         return RtErr_STACK_OVERFLOW;
                     }
                     *stack.esp-- = word.word;
@@ -233,11 +243,11 @@ int cat(
             {
                 if (state.hiss_prefix)
                 {
-                    *callback_index = i;
+                    *callback_word_index = i;
                     return RtErr_HISS_PREFIX_CONFLICT;
                 }
 
-                const int r = execute(callback_index,i);
+                const int r = execute(callback_section_index,callback_word_index,i);
 
                 if (r)
                     return r;
@@ -248,7 +258,7 @@ int cat(
             {
                 if (state.hiss_prefix)
                 {
-                    *callback_index = i;
+                    *callback_word_index = i;
                     return RtErr_HISS_PREFIX_CONFLICT;
                 }
 

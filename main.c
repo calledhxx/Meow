@@ -53,22 +53,25 @@ int main(void)
         }
     }
 
+    unsigned int callback_section_index = 0;
+    unsigned int callback_word_index = 0;
+    const int respond = cat(section_carrier,&callback_section_index,&callback_word_index);
 
-    //
-    // unsigned int callback_index = 0;
-    // const int respond = cat(words,&callback_index);
-    //
-    // free(words.words);
-    //
-    // if (respond)
-    // {
-    //     printf("Runtime Error: %d\n",respond);
-    //     printf("Callback Item: <%d> on L%uC%u\n",
-    //         words.words[callback_index].type,
-    //         words.words[callback_index].line,
-    //         words.words[callback_index].colum
-    //         );
-    // }
+    if (respond)
+    {
+        const word_t word = section_carrier.sections[callback_section_index].word_carrier.words[callback_word_index];
+        printf("Runtime Error: %d\n",respond);
+        printf("Callback Item: <%d> on L%uC%u\n",
+            word.type,
+            word.line,
+            word.colum
+            );
+    }
+
+    for (int i = 0; i < section_carrier.section_count; i++)
+        free(section_carrier.sections[i].word_carrier.words);
+    free(section_carrier.sections);
+
 
     fclose(fp);
     return 0;

@@ -34,6 +34,6 @@ typedef struct state_s
     unsigned int hiss_prefix:1;
 } state_t;
 
-int cat(word_carrier_t,unsigned int*);
+int cat(section_carrier_t,unsigned int*,unsigned int*);
 
 #endif
