@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "main.h"
 
@@ -11,17 +12,20 @@ int bit(const int c)
     return -1;
 }
 
-word_carrier_t stream_to_words (
+section_carrier_t stream_to_words (
     FILE* fp,
     const int end_flag,
     char* message
     )
 {
-    word_carrier_t result = {0};
+    section_carrier_t result = {0};
 
     int c;
 
     int commenting = 0;
+
+    int purr = 0;
+    int purring = 0;
 
     unsigned int column = 0,line = 1,column_start = 0,line_start = 0;
 
@@ -58,10 +62,8 @@ word_carrier_t stream_to_words (
                     {
                         if (len>32)
                         {
-                            free(result.words);
                             sprintf(message,"Take a breath please.\nL%uC%u",line,column);
-
-                            return (word_carrier_t){0};
+                            goto ERROR;
                         }
                         c = fgetc (fp);
                         column++;
@@ -85,45 +87,71 @@ word_carrier_t stream_to_words (
                         };
                         if (b == -1)
                         {
-                            free(result.words);
                             sprintf(message,"Unexpected character.\nL%uC%u",line,column);
-
-                            return (word_carrier_t){0};
+                            goto ERROR;
                         }
                         path |= (uint32_t)b << len;
                     }
 
                     if (!len)
                     {
-                        free(result.words);
                         sprintf(message,"Me...?\nL%uC%u",line,column);
-
-                        return (word_carrier_t){0};
+                        goto ERROR;
                     }
 
                     type = WORD_TYPE_MEOW;
                     goto ED;
                 }else if (c != end_flag)
                 {
-                    free(result.words);
                     sprintf(message,"Unexpected character.\nL%uC%u",line,column-1);
+                    goto ERROR;
 
-                    return (word_carrier_t){0};
                 }
             }else if (c != end_flag)
             {
-                if (c == 'Y')
+                if (c == 'Y' || c == 'H' || c == 'P')
                 {
                     column_start = column;
                     line_start = line;
 
-                    const char owl_keyword[] = {'o','w','l',3};
-                    for (unsigned int i = 0;i < sizeof(owl_keyword)/sizeof(char);i++)
+                    char keyword[4];
+                    switch (c)
+                    {
+                    case 'Y':
+                        {
+                            memcpy(keyword,(char[4]){'o','w','l',3},4);
+                            type = WORD_TYPE_YOWL;
+
+                            break;
+                        }
+                    case 'H':
+                        {
+                            memcpy(keyword,(char[4]){'i','s','s',3},4);
+                            type = WORD_TYPE_HISS;
+
+                            break;
+                        }
+                    case 'P':
+                        {
+                            memcpy(keyword,(char[4]){'u','r','r',3},4);
+                            purr = 1;
+                            purring = 0;
+
+                            break;
+                        }
+                    default:
+                        {
+                            sprintf(message,"Really unexpected.\nL%uC%u",line,column);
+                            goto ERROR;
+                        }
+                    }
+
+                    for (unsigned int i = 0;i < 4;i++)
                     {
                         c = fgetc(fp);
                         column++;
 
-                        if (owl_keyword[i] == 3)
+                        if (keyword[i] == 3)
                         {
                             if (c == '\n')
                             {
@@ -144,118 +172,118 @@ word_carrier_t stream_to_words (
                             {
                                 goto ER;
                             }
-                        }else if (c != owl_keyword[i])
+                        }else if (c != keyword[i])
                         {
                             column-=i+1;
                             goto ER;
                         }
                     }
-
-                    type = WORD_TYPE_YOWL;
-                }else if (c == 'H')
-                {
-                    column_start = column;
-                    line_start = line;
-
-                    const char iss_keyword[] = {'i','s','s',3};
-                    for (unsigned int i = 0;i < sizeof(iss_keyword)/sizeof(char);i++)
-                    {
-                        c = fgetc(fp);
-                        column++;
-
-                        if (iss_keyword[i] == 3)
-                        {
-                            if (c == '\n')
-                            {
-                                line++;
-                                column = 0;
-                            }
-
-                            if (c == '#')
-                                commenting = 1;
-
-                            if (
-                                c!='\n' &&
-                                c != ' ' &&
-                                c != '\t' &&
-                                c != ';' &&
-                                c != '#' &&
-                                c != end_flag)
-                            {
-                                goto ER;
-                            }
-
-                        }else if (c != iss_keyword[i])
-                        {
-                            column-=i+1;
-                            goto ER;
-                        }
-                    }
-
-                    type = WORD_TYPE_HISS;
                 }
+
                 goto ED;
 
                 ER:
 
-                free(result.words);
                 sprintf(message,"Unexpected character.\nL%uC%u",line,column);
-
-                return (word_carrier_t){0};
+                goto ERROR;
             }
 
             ED:
 
+            if (purr && type == WORD_TYPE_NULL)
+                continue;
+
             if (len || type)
             {
-                ++result.word_count;
-
-                if (result.word_count >= result.word_size)
+                if (purr)
                 {
-                    if (result.word_size >= SIZE_MAX/sizeof(word_t))
+                    if (type == WORD_TYPE_MEOW)
                     {
-                        free(result.words);
-                        sprintf(message,"Too many words.\nL%uC%u",line,column);
+                        purr = 0;
+                        purring = 1;
+                        type = WORD_TYPE_PURR;
 
-                        return (word_carrier_t){0};
-                    }
+                        ++result.section_count;
+                        section_t * temp = (section_t*)realloc(result.sections,sizeof(section_t) * result.section_count);
+                        if (!temp)
+                        {
+                            sprintf(message,"Memory allocation error.");
+                            goto ERROR;
 
-                    result.word_size = result.word_size ? result.word_size<<1 : 1;
-                    word_t* temp = realloc(result.words,sizeof(word_t)*result.word_size);
-                    if (!temp)
+                        }
+                        result.sections = temp;
+
+                        printf("new\n");
+
+                        result.sections[result.section_count - 1].section_id = path;
+                        result.sections[result.section_count - 1].word_carrier = (word_carrier_t){0};
+
+                    }else
                     {
-                        free(result.words);
-                        sprintf(message,"Memory allocation error.");
-
-
-                        return (word_carrier_t){0};
+                        sprintf(message,"Unexpected.\nL%uC%u",line,column);
+                        goto ERROR;
                     }
-                    result.words = temp;
                 }
 
-                result.words[result.word_count-1].length = len;
-                result.words[result.word_count-1].word = path;
-                result.words[result.word_count-1].type = type;
-                result.words[result.word_count-1].colum = column_start;
-                result.words[result.word_count-1].line = line_start;
+                if (!purring)
+                {
+                    sprintf(message,"Why no section.\nL%uC%u",line,column);
+                    goto ERROR;
+                }
+
+                ++result.sections[result.section_count - 1].word_carrier.word_count;
+
+                if (result.sections[result.section_count - 1].word_carrier.word_count >= result.sections[result.section_count - 1].word_carrier.word_size)
+                {
+                    if (result.sections[result.section_count - 1].word_carrier.word_size >= SIZE_MAX/sizeof(word_t))
+                    {
+                        sprintf(message,"Too many words.\nL%uC%u",line,column);
+                        goto ERROR;
+                    }
+
+                    result.sections[result.section_count - 1].word_carrier.word_size = result.sections[result.section_count - 1].word_carrier.word_size ? result.sections[result.section_count - 1].word_carrier.word_size<<1 : 1;
+                    word_t* temp = realloc(result.sections[result.section_count - 1].word_carrier.words,sizeof(word_t)*result.sections[result.section_count - 1].word_carrier.word_size);
+                    if (!temp)
+                    {
+                        sprintf(message,"Memory allocation error.");
+                        goto ERROR;
+                    }
+                    result.sections[result.section_count - 1].word_carrier.words = temp;
+                }
+
+                result.sections[result.section_count - 1].word_carrier.words[result.sections[result.section_count - 1].word_carrier.word_count-1].length = len;
+                result.sections[result.section_count - 1].word_carrier.words[result.sections[result.section_count - 1].word_carrier.word_count-1].word = path;
+                result.sections[result.section_count - 1].word_carrier.words[result.sections[result.section_count - 1].word_carrier.word_count-1].type = type;
+                result.sections[result.section_count - 1].word_carrier.words[result.sections[result.section_count - 1].word_carrier.word_count-1].colum = column_start;
+                result.sections[result.section_count - 1].word_carrier.words[result.sections[result.section_count - 1].word_carrier.word_count-1].line = line_start;
             }else
             {
-                free(result.words);
                 sprintf(message,"What did you said?\nL%uC%u",line,column);
-
-                return (word_carrier_t){0};
+                goto ERROR;
             }
 
 
         }
     }
 
+    if (purr)
+    {
+        sprintf(message,"It's uncomfortable.\nL%uC%u",line,column);
+        goto ERROR;
+
+    }
+
     if (ferror(fp))
     {
-        free(result.words);
         sprintf(message,"Stream read error.");
-        return (word_carrier_t){0};
+        goto ERROR;
     }
 
     return result;
+
+    ERROR:
+    for (int i = 0; i < result.section_count; i++)
+        free(result.sections[i].word_carrier.words);
+    free(result.sections);
+    return (section_carrier_t){0};
 }

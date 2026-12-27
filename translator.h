@@ -6,7 +6,8 @@ enum
     WORD_TYPE_NULL,
     WORD_TYPE_MEOW,
     WORD_TYPE_YOWL,
-    WORD_TYPE_HISS
+    WORD_TYPE_HISS,
+    WORD_TYPE_PURR
 };
 
 typedef struct
@@ -19,6 +20,7 @@ typedef struct
     unsigned int colum;
     unsigned int line;
 } word_t;
+
 typedef struct word_carrier_s
 {
     word_t* words;
@@ -26,7 +28,18 @@ typedef struct word_carrier_s
     unsigned int word_size;
 } word_carrier_t;
 
+typedef struct section_s
+{
+    word_carrier_t word_carrier;
+    unsigned int section_id;
+} section_t;
 
-word_carrier_t stream_to_words (FILE*,int,char*);
+typedef struct section_carrier_s
+{
+    section_t* sections;
+    unsigned int section_count;
+} section_carrier_t;
+
+section_carrier_t stream_to_words (FILE*,int,char*);
 
 #endif
