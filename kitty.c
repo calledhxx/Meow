@@ -92,7 +92,7 @@ section_carrier_t kitty (
 
                     if (!len)
                     {
-                        sprintf(message,"Pu...?\nL%uC%u",line,column);
+                        sprintf(message,"Me...?\nL%uC%u",line,column);
                         goto ERROR;
                     }
 
@@ -115,7 +115,7 @@ section_carrier_t kitty (
                 {
                     for (;;len++)
                     {
-                        if (len>32)
+                        if (len>1024)
                         {
                             sprintf(message,"Take a breath please.\nL%uC%u",line,column);
                             goto ERROR;
@@ -149,7 +149,7 @@ section_carrier_t kitty (
 
                     if (!len)
                     {
-                        sprintf(message,"Me...?\nL%uC%u",line,column);
+                        sprintf(message,"Pu...?\nL%uC%u",line,column);
                         goto ERROR;
                     }
 
