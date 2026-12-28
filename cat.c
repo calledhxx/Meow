@@ -40,7 +40,7 @@ static int execute()
                 char const c = (char)*SP;
                 // printf("POP %u: OUT.\n", *SP);
 
-                if (c == '\n' || c == '\0')
+                if (c == '\0')
                     break;
 
                 if (fputc(c,stdout) == EOF)
