@@ -157,7 +157,7 @@ static int execute()
                     return RtErr_UNDEFINED_CALCULATE;
             }
 
-            printf("result: %d\n",r);
+            // printf("result: %d\n",r);
 
             *SP = r;
             --SO;
