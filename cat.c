@@ -81,7 +81,7 @@ static int execute()
             ++SO;
             unsigned int const value = *SP;
 
-            if (1>reg || reg>4)
+            if (1>reg || reg>8)
                 return RtErr_UNDEFINED_REGISTER;
 
             registers[reg-1] = value;
