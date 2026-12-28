@@ -7,6 +7,7 @@ enum
     Meow_REVERSE_SCAN,
     Meow_WRITE, //寫入寄存器。 arg1: 寄存氣代號 arg2: 值
     Meow_CALCULATE, //計算。 arg1: + - * / > < >= <= ==代號 arg2: 第一操作數 arg3: 第二操作數
+    Meow_JUMP //跳轉。 arg1: section id
 };
 
 enum
@@ -19,15 +20,10 @@ enum
     RtErr_UNDEFINED_MEOW,
     RtErr_UNDEFINED_REGISTER,
     RtErr_UNDEFINED_CALCULATE,
-    RtErr_CALCULATE_ERROR
+    RtErr_CALCULATE_ERROR,
+    RtErr_SECTION_UNDEFINED,
+    RtErr_NO_ENTRANCE,
 };
-
-typedef struct stack_s
-{
-    unsigned int * stack;
-    unsigned int * esp;
-    unsigned int * ebp;
-} stack_t;
 
 typedef struct state_s
 {
