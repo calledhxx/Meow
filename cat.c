@@ -11,7 +11,7 @@
 #define CO registers[4] //Current Index暫存
 #define SI registers[5] //Section Index暫存 有+1
 #define SO registers[6] //Stack Offset暫存
-#define SBO registers[7] //Stack Base Off暫存
+#define SBO registers[7] //Stack Base Offset暫存
 
 #define SP (stack + SO)
 #define BP (stack + SBO)
@@ -21,10 +21,7 @@ static unsigned int registers[8] = {0};
 static state_t state = {0};
 static section_carrier_t section_carrier = {0};
 
-static int execute(
-    unsigned int * const callback_section_index,
-    unsigned int * const callback_word_index
-    )
+static int execute()
 {
     if (SP >= BP)
         return RtErr_STACK_UNDERFLOW;
@@ -180,12 +177,12 @@ static int execute(
 
             for (int index = 0;index < section_carrier.section_count; index++)
                 if (section_carrier.sections[index].section_id == id)
-                    new_index = index;
+                    new_index = index+1;
 
             if (!new_index)
                 return RtErr_SECTION_UNDEFINED;
 
-            SI = new_index+1;
+            SI = new_index;
 
             if (SP - 1 <= stack)
                 return RtErr_STACK_OVERFLOW;
@@ -196,7 +193,7 @@ static int execute(
             --SO;
             SBO = SO;
 
-            CO = 0;
+            CO = -1;
 
             break;
         }
@@ -231,13 +228,12 @@ int cat(
 
     if (!SI)
     {
+        *callback_section_index = SI-1;
         *callback_word_index = CO;
         return RtErr_NO_ENTRANCE;
     }
 
-    for (;
-        CO < section_carrier.sections[SI-1].word_carrier.word_count;
-        CO++)
+    for (;CO < section_carrier.sections[SI-1].word_carrier.word_count;CO++)
     {
         word_t const word = section_carrier.sections[SI-1].word_carrier.words[CO];
         switch (word.type)
@@ -251,6 +247,7 @@ int cat(
                 {
                     if (SP <= stack)
                     {
+                        *callback_section_index = SI-1;
                         *callback_word_index = CO;
                         return RtErr_STACK_OVERFLOW;
                     }
@@ -264,11 +261,12 @@ int cat(
             {
                 if (state.hiss_prefix)
                 {
+                    *callback_section_index = SI-1;
                     *callback_word_index = CO;
                     return RtErr_HISS_PREFIX_CONFLICT;
                 }
 
-                const int r = execute(callback_section_index,callback_word_index);
+                const int r = execute();
 
                 if (r)
                 {
@@ -282,6 +280,7 @@ int cat(
             {
                 if (state.hiss_prefix)
                 {
+                    *callback_section_index = SI-1;
                     *callback_word_index = CO;
                     return RtErr_HISS_PREFIX_CONFLICT;
                 }
