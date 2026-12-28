@@ -25,7 +25,8 @@ enum
     RtErr_CALCULATE_ERROR,
     RtErr_SECTION_UNDEFINED,
     RtErr_NO_ENTRANCE,
-    RtErr_REALLY_UNEXPECTED
+    RtErr_REALLY_UNEXPECTED,
+    RtErr_MEMORY_ERROR,
 };
 
 int cat(section_carrier_t,unsigned int*,unsigned int*);

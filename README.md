@@ -133,7 +133,7 @@ Yowl
 |Meow_CALCULATE|3|`Meoo`|3|計算，arg1: 1:+ 2:- 3:* 4:/ 5:> 6:< 7:>= 8:<= 9:== arg2: 第一操作數 arg3: 第二操作數|
 |Meow_JUMP|4|`Mewwo`|1|跳轉到arg1指定段落`id`，系統會自動分配SI、CO、SBO，並依序把原本的SI、CO、SBO推至Stack|
 |Meow_RETURN|5|`Meowo`|3|回到原本的段落，依序吃SBO、CO、SI並賦予。|
-|Meow_IF|6|`Mewoo`|3|若arg1為非0，則跳到以arg2為id的段落，否則跳到以arg3為id的段落。若arg3為0，那麼為0時則跳過。 跳轉會自動分配SI、CO、SBO，並依序把原本的SI、CO、SBO推至Stack|
+|Meow_IF|6|`Mewoo`|3|若arg3為非0，則跳到以arg2為id的段落，否則跳到以arg1為id的段落。若arg3為0，那麼為0時則跳過。 跳轉會自動分配SI、CO、SBO，並依序把原本的SI、CO、SBO推至Stack|
 |Meow_READ|7|`Meooo`|1|推arg1代號的Reg的值至Stack。|
 
 ## Stack 與 Register
@@ -153,3 +153,21 @@ Register代號：
 |6|SI|
 |7|SO|
 |8|SBO|
+
+## Runtime Error對照表
+
+### Runtime Error
+
+|錯誤名稱|代號|解決方法|
+|:-:|:-:|:-:|
+|RtErr_STACK_OVERFLOW|1|無|
+|RtErr_STACK_UNDERFLOW|2|無|
+|RtErr_FILESTREAM_ERROR|3|無|
+|RtErr_UNDEFINED_MEOW|4|檢查`Yowl`執行前的Stack是否有位紀錄的喵喵指令碼|
+|RtErr_UNDEFINED_REGISTER|5|檢查Reg代號是否介於1-8之間|
+|RtErr_UNDEFINED_CALCULATE|6|檢查計算代號是否介於1-9之間|
+|RtErr_CALCULATE_ERROR|7|檢查計算的除數是否為非0|
+|RtErr_SECTION_UNDEFINED|8|檢查指定段落是否以被宣告|
+|RtErr_NO_ENTRANCE|9|檢查斷落1(`Pur`)是否宣告|
+|RtErr_REALLY_UNEXPECTED|10|無|
+|RtErr_MEMORY_ERROR|11|無|

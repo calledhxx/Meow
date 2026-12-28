@@ -301,6 +301,12 @@ int cat(
     section_carrier = section_carrier_cp;
 
     stack = calloc(1048576, sizeof(unsigned int));
+    if (!stack)
+    {
+        *callback_section_index = 0;
+        *callback_word_index = 0;
+        return RtErr_MEMORY_ERROR;
+    }
     SO = 1048576 - 1;
     SBO = SO;
 
@@ -355,6 +361,12 @@ int cat(
             {
                 free(stack);
                 stack = calloc(1048576, sizeof(unsigned int));
+                if (!stack)
+                {
+                    *callback_section_index = SI-1;
+                    *callback_word_index = CO;
+                    return RtErr_MEMORY_ERROR;
+                }
                 SO = 1048576 - 1;
                 SBO = SO;
 
