@@ -8,7 +8,7 @@
 #define BX registers[1] //B暫存
 #define CX registers[2] //C暫存
 #define DX registers[3] //D暫存
-#define CO registers[4] //Current Index暫存
+#define CO registers[4] //Current Offset暫存
 #define SI registers[5] //Section Index暫存 有+1
 #define SO registers[6] //Stack Offset暫存
 #define SBO registers[7] //Stack Base Offset暫存
@@ -18,7 +18,6 @@
 
 static unsigned int * stack;
 static unsigned int registers[8] = {0};
-static state_t state = {0};
 static section_carrier_t section_carrier = {0};
 
 static int execute()
@@ -205,7 +204,7 @@ static int execute()
     case Meow_RETURN:
         {
             //意識到這樣可以透過堆Meow來去假返回 非常危險也非常好玩
-            if (SO + 1 >= 1048576 - 1)
+            if (SO + 2 >= 1048576 - 1)
                 return RtErr_STACK_UNDERFLOW;
 
             ++SO;
@@ -221,6 +220,70 @@ static int execute()
 
             break;
         }
+    case Meow_IF:
+        {
+            if (SO + 2 >= 1048576 - 1)
+                return RtErr_STACK_UNDERFLOW;
+
+            ++SO;
+            unsigned int const else_section_id = *SP;
+            ++SO;
+            unsigned int const then_section_id = *SP;
+            ++SO;
+            unsigned int const compare = *SP;
+
+            if (compare || else_section_id)
+            {
+                if (SP - 2 <= stack)
+                    return RtErr_STACK_OVERFLOW;
+
+                *SP = SI;
+                --SO;
+
+                *SP = CO;
+                --SO;
+
+                *SP = SBO;
+                --SO;
+
+                SBO = SO;
+
+                unsigned int new_index = 0;
+
+                for (int index = 0;index < section_carrier.section_count; index++)
+                    if (section_carrier.sections[index].section_id == (compare ? then_section_id : else_section_id))
+                        new_index = index+1;
+
+                if (!new_index)
+                    return RtErr_SECTION_UNDEFINED;
+
+                SI = new_index;
+
+                CO = -1;
+            }
+
+            break;
+        }
+    case Meow_READ:
+        {
+            if (SP >= BP)
+                return RtErr_STACK_UNDERFLOW;
+
+            ++SO;
+            unsigned int const reg = *SP;
+
+            if (1>reg || reg>8) //通通開放 我不管了
+                return RtErr_UNDEFINED_REGISTER;
+
+            if (SP <= stack)
+                return RtErr_STACK_OVERFLOW;
+
+            *SP = registers[reg-1];
+            --SO;
+
+            break;
+        }
+
     default:
             return RtErr_UNDEFINED_MEOW;
 
@@ -240,8 +303,6 @@ int cat(
     stack = calloc(1048576, sizeof(unsigned int));
     SO = 1048576 - 1;
     SBO = SO;
-
-    state = (state_t){0};
 
     SI = 0;
     CO = 0;
@@ -264,37 +325,27 @@ int cat(
         {
         case WORD_TYPE_MEOW:
             {
-                if (state.hiss_prefix)
+                if (SP <= stack)
                 {
-
-                }else
-                {
-                    if (SP <= stack)
-                    {
-                        *callback_section_index = SI-1;
-                        *callback_word_index = CO;
-                        return RtErr_STACK_OVERFLOW;
-                    }
-                    *SP = word.word;
-                    --SO;
-                    // printf("PUSHED %u\n", *(stack.esp+1));
+                    *callback_section_index = SI-1;
+                    *callback_word_index = CO;
+                    free(stack);
+                    return RtErr_STACK_OVERFLOW;
                 }
+                *SP = word.word;
+                --SO;
+                // printf("PUSHED %u\n", *(stack.esp+1));
                 break;
             }
         case WORD_TYPE_YOWL:
             {
-                if (state.hiss_prefix)
-                {
-                    *callback_section_index = SI-1;
-                    *callback_word_index = CO;
-                    return RtErr_HISS_PREFIX_CONFLICT;
-                }
-
                 const int r = execute();
 
                 if (r)
                 {
+                    *callback_section_index = SI-1;
                     *callback_word_index = CO;
+                    free(stack);
                     return r;
                 }
 
@@ -302,18 +353,20 @@ int cat(
             }
         case WORD_TYPE_HISS:
             {
-                if (state.hiss_prefix)
-                {
-                    *callback_section_index = SI-1;
-                    *callback_word_index = CO;
-                    return RtErr_HISS_PREFIX_CONFLICT;
-                }
-
-                state.hiss_prefix = 1;
+                free(stack);
+                stack = calloc(1048576, sizeof(unsigned int));
+                SO = 1048576 - 1;
+                SBO = SO;
 
                 break;
             }
-        default: break;
+        default:
+            {
+                *callback_section_index = SI-1;
+                *callback_word_index = CO;
+                free(stack);
+                return RtErr_REALLY_UNEXPECTED;
+            };
         }
     }
 
