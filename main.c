@@ -5,9 +5,25 @@
 #include <stdlib.h>
 #include <string.h>
 
-int main(void)
+int main(const int argc, char *argv[])
 {
-    FILE* fp = fopen("index.mew", "r");
+    FILE* fp = 0;
+    if (argc == 2)
+    {
+        fp = fopen(argv[1], "r");
+    }
+    else
+    {
+        printf("Please enter mew file.\n");
+        return 1;
+    }
+
+    if (!fp)
+    {
+        printf("File could not be opened.\n");
+        return 1;
+    }
+
 
     char message[128] = {0};
 
