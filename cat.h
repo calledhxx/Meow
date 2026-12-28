@@ -7,7 +7,8 @@ enum
     Meow_REVERSE_SCAN,
     Meow_WRITE, //寫入寄存器。 arg1: 寄存氣代號 arg2: 值
     Meow_CALCULATE, //計算。 arg1: + - * / > < >= <= ==代號 arg2: 第一操作數 arg3: 第二操作數
-    Meow_JUMP //跳轉。 arg1: section id
+    Meow_JUMP, //跳轉。 arg1: section id
+    Meow_RETURN
 };
 
 enum

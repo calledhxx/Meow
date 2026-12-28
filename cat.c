@@ -81,7 +81,7 @@ static int execute()
             ++SO;
             unsigned int const value = *SP;
 
-            if (1>reg || reg>8)
+            if (1>reg || reg>8) //通通開放 我不管了
                 return RtErr_UNDEFINED_REGISTER;
 
             registers[reg-1] = value;
@@ -173,6 +173,20 @@ static int execute()
             ++SO;
             unsigned int const id = *SP;
 
+            if (SP - 2 <= stack)
+                return RtErr_STACK_OVERFLOW;
+
+            *SP = SI;
+            --SO;
+
+            *SP = CO;
+            --SO;
+
+            *SP = SBO;
+            --SO;
+
+            SBO = SO;
+
             unsigned int new_index = 0;
 
             for (int index = 0;index < section_carrier.section_count; index++)
@@ -184,16 +198,26 @@ static int execute()
 
             SI = new_index;
 
-            if (SP - 1 <= stack)
-                return RtErr_STACK_OVERFLOW;
-
-            *SP = CO;
-            --SO;
-            *SP = SBO;
-            --SO;
-            SBO = SO;
-
             CO = -1;
+
+            break;
+        }
+    case Meow_RETURN:
+        {
+            //意識到這樣可以透過堆Meow來去假返回 非常危險也非常好玩
+            if (SO + 1 >= 1048576 - 1)
+                return RtErr_STACK_UNDERFLOW;
+
+            ++SO;
+            unsigned int const retSBO = *SP;
+            ++SO;
+            unsigned int const retCO = *SP;
+            ++SO;
+            unsigned int const retSI = *SP;
+
+            SBO = retSBO;
+            CO = retCO;
+            SI = retSI;
 
             break;
         }
