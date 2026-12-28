@@ -252,8 +252,8 @@ int cat(
 
     if (!SI)
     {
-        *callback_section_index = SI-1;
-        *callback_word_index = CO;
+        *callback_section_index = 0;
+        *callback_word_index = 0;
         return RtErr_NO_ENTRANCE;
     }
 

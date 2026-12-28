@@ -62,13 +62,19 @@ int main(void)
 
     if (respond)
     {
-        const word_t word = section_carrier.sections[callback_section_index].word_carrier.words[callback_word_index];
         printf("Runtime Error: %d\n",respond);
-        printf("Callback Item: <%d> on L%uC%u\n",
-            word.type,
-            word.line,
-            word.colum
-            );
+
+        if (callback_section_index < section_carrier.section_count && callback_word_index < section_carrier.sections[callback_section_index].word_carrier.word_count)
+        {
+            const word_t word = section_carrier.sections[callback_section_index].word_carrier.words[callback_word_index];
+            printf("Callback Item: <%d> on L%uC%u\n",
+                word.type,
+                word.line,
+                word.colum
+                );
+        }
+
+
         return 1;
     }
 
