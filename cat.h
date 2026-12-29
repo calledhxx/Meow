@@ -28,6 +28,7 @@ enum
     RtErr_REALLY_UNEXPECTED,
     RtErr_MEMORY_ERROR,
     RtErr_WRITE_ERROR,
+    RtErr_STACK_NOT_CLEAR,
 };
 
 int cat(section_carrier_t,unsigned int*,unsigned int*);

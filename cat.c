@@ -244,9 +244,11 @@ static int execute()
         }
     case Meow_RETURN:
         {
-            //意識到這樣可以透過堆Meow來去假返回 非常危險也非常好玩
-            if (SO + 2 >= 1048576 - 1)
+            if (SO != SBO)
                 return RtErr_STACK_UNDERFLOW;
+
+            if (SO + 2 >= 1048576 - 1)
+                return RtErr_STACK_NOT_CLEAR;
 
             ++SO;
             unsigned int const retSBO = *SP;
