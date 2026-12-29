@@ -245,10 +245,10 @@ static int execute()
     case Meow_RETURN:
         {
             if (SO != SBO)
-                return RtErr_STACK_UNDERFLOW;
+                return RtErr_STACK_NOT_CLEAR;
 
             if (SO + 2 >= 1048576 - 1)
-                return RtErr_STACK_NOT_CLEAR;
+                return RtErr_STACK_UNDERFLOW;
 
             ++SO;
             unsigned int const retSBO = *SP;
