@@ -160,8 +160,8 @@ Register代號：
 
 |錯誤名稱|代號|解決方法|
 |:-:|:-:|:-:|
-|RtErr_STACK_OVERFLOW|1|無|
-|RtErr_STACK_UNDERFLOW|2|無|
+|RtErr_STACK_OVERFLOW|1|檢查堆疊情況|
+|RtErr_STACK_UNDERFLOW|2|檢查堆疊情況|
 |RtErr_FILESTREAM_ERROR|3|無|
 |RtErr_UNDEFINED_MEOW|4|檢查`Yowl`執行前的Stack是否有位紀錄的喵喵指令碼|
 |RtErr_UNDEFINED_REGISTER|5|檢查Reg代號是否介於1-8之間|
@@ -171,3 +171,5 @@ Register代號：
 |RtErr_NO_ENTRANCE|9|檢查斷落1(`Pur`)是否宣告|
 |RtErr_REALLY_UNEXPECTED|10|無|
 |RtErr_MEMORY_ERROR|11|無|
+|RtErr_WRITE_ERROR|12|檢查待寫入的Reg數值是否合法|
+|RtErr_STACK_NOT_CLEAR|13|檢查Frame堆疊是否乾淨|
