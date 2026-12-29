@@ -265,7 +265,7 @@ static int execute()
         }
     case Meow_IF:
         {
-            if (SO + 2 >= 1048576 - 1)
+            if (SO + 2 >= SBO)
                 return RtErr_STACK_UNDERFLOW;
 
             ++SO;
