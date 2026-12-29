@@ -245,8 +245,9 @@ section_carrier_t kitty (
 
                     if (result.section_count >= result.section_size)
                     {
-                        if ((size_t )result.section_size >= SIZE_MAX/sizeof(word_t))
+                        if ((size_t )result.section_size >= SIZE_MAX/sizeof(section_t))
                         {
+                            --result.section_count;
                             sprintf(message,"Too many words.\nL%uC%u",line,column);
                             goto ERROR;
                         }
@@ -255,6 +256,7 @@ section_carrier_t kitty (
                         section_t* temp = realloc(result.sections,sizeof(section_t)*result.section_size);
                         if (!temp)
                         {
+                            --result.section_count;
                             sprintf(message,"Memory allocation error.");
                             goto ERROR;
                         }
@@ -279,6 +281,7 @@ section_carrier_t kitty (
                     {
                         if ((size_t )result.sections[result.section_count - 1].word_carrier.word_size >= SIZE_MAX/sizeof(word_t))
                         {
+                            --result.sections[result.section_count - 1].word_carrier.word_count;
                             sprintf(message,"Too many words.\nL%uC%u",line,column);
                             goto ERROR;
                         }
@@ -287,6 +290,7 @@ section_carrier_t kitty (
                         word_t* temp = realloc(result.sections[result.section_count - 1].word_carrier.words,sizeof(word_t)*result.sections[result.section_count - 1].word_carrier.word_size);
                         if (!temp)
                         {
+                            --result.sections[result.section_count - 1].word_carrier.word_count;
                             sprintf(message,"Memory allocation error.");
                             goto ERROR;
                         }

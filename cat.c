@@ -80,8 +80,49 @@ static int execute()
             ++SO;
             unsigned int const value = *SP;
 
-            if (1>reg || reg>8) //通通開放 我不管了
-                return RtErr_UNDEFINED_REGISTER;
+            switch (reg)
+            {
+            case 1: //AX
+            case 2: //BX
+            case 3: //CX
+            case 4: //DX
+                {
+                    break;
+                }
+            case 5: //CO
+                {
+                    if (section_carrier.sections[SI-1].word_carrier.word_count <= value)
+                        return RtErr_WRITE_ERROR;
+
+                    break;
+                }
+            case 6: //SI
+                {
+                    if (section_carrier.section_count <= value-1)
+                        return RtErr_WRITE_ERROR;
+
+                    break;
+                }
+            case 7: //SO
+                {
+                    if (value > 1048576 - 1)
+                        return RtErr_WRITE_ERROR;
+
+
+                    break;
+                }
+            case 8: //SBO
+                {
+                    if (value > 1048576 - 1)
+                        return RtErr_WRITE_ERROR;
+
+                    break;
+                }
+            default:
+                {
+                    return RtErr_UNDEFINED_REGISTER;
+                }
+            }
 
             registers[reg-1] = value;
 
@@ -307,6 +348,10 @@ int cat(
         *callback_word_index = 0;
         return RtErr_MEMORY_ERROR;
     }
+
+    for (int i = 0; i < sizeof(registers)/sizeof(unsigned int); i++)
+        registers[i] = 0;
+
     SO = 1048576 - 1;
     SBO = SO;
 
@@ -321,6 +366,7 @@ int cat(
     {
         *callback_section_index = 0;
         *callback_word_index = 0;
+        free(stack);
         return RtErr_NO_ENTRANCE;
     }
 
